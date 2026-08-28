@@ -44,8 +44,11 @@ namespace rsx
 			m_back_hint.set_pos(x + 40 + 120 + 20, y + height - 80);
 		}
 
-		void big_picture_game_details::show(const GameInfo& info, const image_info* icon_data)
+		void big_picture_game_details::show(const GameInfo& info, const image_info* icon_data, bool has_quick_resume)
 		{
+			m_start_btn.set_text(has_quick_resume ? localized_string_id::BIG_PICTURE_GAME_DETAILS_RESUME : localized_string_id::BIG_PICTURE_GAME_DETAILS_START);
+			m_start_btn.refresh();
+
 			m_title.set_text(info.name.empty() ? info.serial : info.name);
 			m_title.auto_resize(false, m_w - 80);
 

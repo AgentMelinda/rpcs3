@@ -315,6 +315,7 @@ private:
 		case localized_string_id::HOME_MENU_RELOAD_THIRD_SAVESTATE: return tr("Reload Third-To-Last Emulation State");
 		case localized_string_id::HOME_MENU_RELOAD_FOURTH_SAVESTATE: return tr("Reload Fourth-To-Last Emulation State");
 		case localized_string_id::HOME_MENU_TOGGLE_FULLSCREEN: return tr("Toggle Fullscreen");
+		case localized_string_id::HOME_MENU_SUSPEND_AND_RETURN_TO_MENU: return tr("Suspend And Return To Menu");
 		case localized_string_id::HOME_MENU_RECORDING: return tr("Start/Stop Recording");
 		case localized_string_id::HOME_MENU_TROPHIES: return tr("Trophies");
 		case localized_string_id::HOME_MENU_TROPHY_LIST_TITLE: return tr("Trophy Progress: %0").arg(std::forward<Args>(args)...);
@@ -369,6 +370,8 @@ private:
 		case localized_string_id::BIG_PICTURE_MENU_EXIT: return tr("Exit Big Picture Mode");
 		case localized_string_id::BIG_PICTURE_NO_GAMES_FOUND: return tr("No games found.\nAdd games in the main RPCS3 window.");
 		case localized_string_id::BIG_PICTURE_GAME_DETAILS_START: return tr("Start");
+		case localized_string_id::BIG_PICTURE_GAME_DETAILS_RESUME: return tr("Resume");
+		case localized_string_id::BIG_PICTURE_GAME_TILE_RESUME_BADGE: return tr("Resume Available");
 		case localized_string_id::BIG_PICTURE_HINT_BACK: return tr("Back");
 		case localized_string_id::BIG_PICTURE_HINT_SELECT: return tr("Select");
 		case localized_string_id::INVALID: return tr("Invalid");

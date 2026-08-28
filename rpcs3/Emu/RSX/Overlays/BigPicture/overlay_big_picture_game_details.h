@@ -22,7 +22,7 @@ namespace rsx
 				start
 			};
 
-			void show(const GameInfo& info, const image_info* icon_data);
+			void show(const GameInfo& info, const image_info* icon_data, bool has_quick_resume);
 			void hide();
 			bool is_visible() const { return m_visible; }
 
