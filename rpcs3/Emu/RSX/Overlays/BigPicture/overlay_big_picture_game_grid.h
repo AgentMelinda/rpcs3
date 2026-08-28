@@ -14,12 +14,17 @@ namespace rsx
 		struct big_picture_game_entry
 		{
 			GameInfo info;
+			bool has_quick_resume = false; // True if a suspend savestate (slot 0) exists for this title.
 		};
 
 		// A single selectable tile (icon + title) inside the game grid.
 		struct big_picture_game_tile : public vertical_layout
 		{
 			big_picture_game_tile(const big_picture_game_entry& entry, u16 tile_width);
+
+			// Always reserved, regardless of has_quick_resume, so every tile in the grid stays the same
+			// height - the grid's row-scrolling math assumes a uniform m_row_stride across all tiles.
+			static constexpr u16 resume_badge_height = 16;
 
 			// PS3 ICON0.PNG is always 320x176 - keep tiles at that exact aspect ratio instead of stretching it.
 			static constexpr u16 icon_height(u16 tile_width) { return static_cast<u16>(tile_width * 176 / 320); }

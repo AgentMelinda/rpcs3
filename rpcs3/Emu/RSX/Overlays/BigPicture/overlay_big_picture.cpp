@@ -2,6 +2,7 @@
 #include "overlay_big_picture.h"
 #include "../overlay_manager.h"
 #include "Emu/System.h"
+#include "Emu/savestate_utils.hpp"
 
 atomic_t<bool> g_big_picture_mode_active = false;
 
@@ -27,8 +28,13 @@ namespace rsx
 					// itself get treated as "the game closed" and re-trigger Big Picture Mode.
 					g_big_picture_mode_active = true;
 
-					const game_boot_result result = Emu.BootGame(path, title_id);
-					rsx_log.notice("Big Picture Mode: BootGame result=%s", result);
+					// Re-check rather than trusting a flag captured when the tile was drawn, in case the
+					// suspend state was created, removed, or overwritten since the grid was last reloaded.
+					const bool resume = has_quick_resume_savestate(title_id, path);
+					const game_boot_result result = resume
+						? Emu.BootGame(get_savestate_file(title_id, path, 0), "", true)
+						: Emu.BootGame(path, title_id);
+					rsx_log.notice("Big Picture Mode: BootGame result=%s (resume=%d)", result, resume);
 
 					if (is_error(result))
 					{

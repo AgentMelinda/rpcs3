@@ -456,6 +456,13 @@ bool is_savestate_compatible(const std::string& filepath)
 	return false;
 }
 
+bool has_quick_resume_savestate(std::string_view title_id, std::string_view boot_path)
+{
+	// Slot 0 is the quick-suspend slot written by Emu.Kill(false, true) (see get_savestate_file(m_title_id, m_path, 0, umax) in System.cpp).
+	// It doesn't collide with the numbered manual slots (1-4) used by the Home Menu's savestate page.
+	return is_savestate_compatible(get_savestate_file(title_id, boot_path, 0));
+}
+
 std::vector<version_entry> read_used_savestate_versions()
 {
 	std::vector<version_entry> used_serial;

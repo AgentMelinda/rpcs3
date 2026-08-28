@@ -11,6 +11,7 @@
 #include "Emu/Cell/Modules/sceNpTrophy.h"
 
 extern atomic_t<bool> g_user_asked_for_recording;
+extern atomic_t<bool> g_big_picture_mode_active;
 
 atomic_t<bool> g_user_asked_for_fullscreen = false;
 
@@ -114,6 +115,23 @@ namespace rsx
 				g_user_asked_for_fullscreen = true;
 				return page_navigation::stay; // No need to exit
 			});
+
+			if (g_big_picture_mode_active.load())
+			{
+				add_item(home_menu::fa_icon::poweroff, get_localized_string(localized_string_id::HOME_MENU_SUSPEND_AND_RETURN_TO_MENU), [](pad_button btn) -> page_navigation
+				{
+					if (btn != pad_button::cross) return page_navigation::stay;
+
+					rsx_log.notice("User selected suspend and return to menu in home menu");
+					Emu.CallFromMainThread([]()
+					{
+						// Write a suspend savestate (slot 0) and exit - no after_kill_callback/continuous mode,
+						// so Emu.Kill() takes its normal "return to Big Picture Mode" path (see System.cpp).
+						Emu.Kill(false, true);
+					});
+					return page_navigation::exit;
+				});
+			}
 
 			add_page(home_menu::fa_icon::floppy, std::make_shared<home_menu_savestate>(x, y, width, height, use_separators, this));
 

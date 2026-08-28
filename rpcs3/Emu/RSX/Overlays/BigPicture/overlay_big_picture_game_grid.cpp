@@ -3,6 +3,7 @@
 #include "overlay_big_picture_game_details.h"
 #include "Emu/System.h"
 #include "Emu/system_utils.hpp"
+#include "Emu/savestate_utils.hpp"
 #include "Loader/PSF.h"
 
 #include <algorithm>
@@ -42,8 +43,20 @@ namespace rsx
 			title->align_text(text_align::center);
 			title->back_color.a = 0.f;
 
+			// Reserved unconditionally (even when empty) so tiles without a resume state stay the same
+			// height as tiles with one - see the comment on resume_badge_height.
+			std::unique_ptr<overlay_element> resume_badge = std::make_unique<label>(
+				entry.has_quick_resume ? get_localized_string(localized_string_id::BIG_PICTURE_GAME_TILE_RESUME_BADGE) : "");
+			resume_badge->set_font("Arial", 11);
+			resume_badge->set_size(tile_width, resume_badge_height);
+			resume_badge->set_wrap_text(false);
+			resume_badge->align_text(text_align::center);
+			resume_badge->back_color.a = 0.f;
+			resume_badge->fore_color = color4f(0.3f, 0.85f, 1.f, 1.f);
+
 			m_icon_view = add_element(icon);
 			add_element(title);
+			add_element(resume_badge);
 		}
 
 		big_picture_game_grid::big_picture_game_grid(s16 x, s16 y, u16 width, u16 height, home_menu_page* parent, std::function<void(std::string, std::string)> on_game_selected)
@@ -115,7 +128,9 @@ namespace rsx
 				info.category = std::string(psf::get_string(psf, "CATEGORY"));
 				info.app_ver = std::string(psf::get_string(psf, "APP_VER"));
 
-				m_games.push_back({ std::move(info) });
+				big_picture_game_entry entry{ std::move(info) };
+				entry.has_quick_resume = has_quick_resume_savestate(entry.info.serial, entry.info.path);
+				m_games.push_back(std::move(entry));
 			}
 
 			std::sort(m_games.begin(), m_games.end(), [](const big_picture_game_entry& a, const big_picture_game_entry& b)
@@ -298,7 +313,7 @@ namespace rsx
 			case pad_button::cross:
 				play_sound(sound_effect::accept);
 				rsx_log.notice("Big Picture Mode: opening details for index=%d", m_selected_index);
-				m_details->show(m_games[m_selected_index].info, m_tiles[m_selected_index]->get_icon_data());
+				m_details->show(m_games[m_selected_index].info, m_tiles[m_selected_index]->get_icon_data(), m_games[m_selected_index].has_quick_resume);
 				rsx_log.notice("Big Picture Mode: details shown");
 				return page_navigation::stay;
 			case pad_button::circle:
